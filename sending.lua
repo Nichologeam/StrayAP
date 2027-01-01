@@ -332,31 +332,33 @@ function M.Hooks()
         return dx * dx + dy * dy + dz * dz <= tolerance * tolerance
     end
 
-    function RemoveLastItemFromTArray(array)
+    function RemoveItemFromInventory(itemID)
         if not ap then
             return -- do nothing while offline
         end
+        print("RemoveItemFromInventory called with " .. itemID .. "\n")
         local backpack = FindFirstOf("BP_Backpack_C")
         if not backpack or not backpack:IsValid() then
-            print("[ArchipelagoMod] Can't update the inventory because the cat doesn't have the backpack!\n")
+            print("[ArchipelagoMod] Player just picked up an item but they don't have the backpack?????\n") -- this should be impossible
             return
         end
-        -- As far as I am aware, it is impossible to safely remove a value from a TArray inside UE4SS's Lua scripting
-        -- The workaround is to make a local Lua table of the TArray, remove the value from that, wipe the TArray, and reassign the Lua table to the TArray
-        local temp = {} -- temporary Lua table
-        array:ForEach(function(i, elem)
-            local val = elem:get()
-            if val ~= nil then
-                temp[#temp + 1] = val -- for each element, store its actual value inside the Lua table (if not nil)
-            end
-        end)
-        if #temp > 0 then
-            table.remove(temp, #temp) -- remove the last value from the Lua table
+        local item = nil
+        if itemID == "Unknown" then -- ID is unknown, assume last received item (see EndDialogLine below)
+            item = backpack.m_inventory[#backpack.m_inventory] -- last item in the inventory
+            print("RemoveItemFromInventory called with no ID, assuming " .. item:GetFullName() .. "\n")
+        else
+            item = backpack:FindItemInInventory(FName(itemID))
         end
-        backpack:ClearInventory() -- wipe the inventory
-        for i, value in ipairs(temp) do
-            array[i] = value -- reassign each value explicity (yes, assigning the value directly this way does work in UE4SS)
+        if not item or not item:IsValid() then
+            print("[ArchipelagoMod] Tried to remove " .. itemID .. " from the backpack, but it isn't in the backpack!\n")
+            return
         end
+        local itemOwner = item:GetOwner()
+        if not itemOwner or not itemOwner:IsValid() then
+            print("[ArchipelagoMod] Tried to remove " .. itemID .. " from the backpack, but its parent wasn't found!\n")
+            return
+        end
+        itemOwner:K2_DestroyActor()
     end
 
     -- This covers all items that are picked up directly from the game world itself by B12
@@ -369,10 +371,11 @@ function M.Hooks()
             skipped = true -- some other interactable (terminal, npc, sign, memory)
             return
         end
-        local ID = instance.ID:ToString()
+        ID = instance.ID:ToString()
         print("[ArchipelagoMod] Picked up " .. ID .. "\n")
         if ID == "FAKE_BACKPACK" then
             print("[ArchipelagoMod] Vanilla backpack location. Skipped.\n") -- stopping this item from entering the inventory causes a crash
+            ResyncInventory() -- give the player all the items they got before they had the backpack
             skipped = true
             return
         end
@@ -392,9 +395,9 @@ function M.Hooks()
             return
         end
         skipped = false
-        local backpack = FindFirstOf("BP_Backpack_C")
-        local inventory = backpack.m_inventory
-        RemoveLastItemFromTArray(inventory)
+        ExecuteInGameThread(function()
+            RemoveItemFromInventory(ID)
+        end)
     end)
 
     -- This checks items given through NPC dialog or through "ITEM GET" notifications
@@ -416,9 +419,13 @@ function M.Hooks()
                         type = "SendLocations",
                         id = locationid
                     })
-                    local backpack = FindFirstOf("BP_Backpack_C")
-                    local inventory = backpack.m_inventory
-                    RemoveLastItemFromTArray(inventory)
+                    ExecuteInGameThread(function()
+                        -- There is no way to directly get the item's ID from ItemToGive
+                        -- This is because ItemToGive passes the default instance of the class, which has no variables set
+                        -- The ID is stored inside `ItemClass.COMP_Lootable.ID`, but COMP_Lootable points to another object
+                        -- That other object does not exist on the default class instance, so it always returns `nil`
+                        RemoveItemFromInventory("Unknown")
+                    end)
                     return
                 end
             end

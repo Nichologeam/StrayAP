@@ -220,56 +220,8 @@ function GiveItem(id, chapter) -- uses BP_Backpack_C and HK_SessionSaveData_C
         print("[ArchipelagoMod] Can't give this item because the cat doesn't have the backpack!\n")
     else
         local object = LoadAsset(id)
-        backpack:InstantiateAndAddActorToInventory(object)
-        SanitizeBackpackInventory()
+        backpack:InstantiateAndAddObjectToInventory(object)
     end
-
-    -- Here's a full list of object pointers dumped from the game:
-    -- /Game/GPE/Lootable/B12Flat/BP_Lootable_PostCard.BP_Lootable_PostCard_C
-    -- /Game/GPE/Lootable/B12Flat/LOOT_Keys_B12Flat.LOOT_Keys_B12Flat_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Keys_SlumLibrary.LOOT_Keys_SlumLibrary_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Notebook_Momo.LOOT_Notebook_Momo_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Notebook_Clem.LOOT_Notebook_Clem_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Notebook_Gerard.LOOT_Notebook_Gerard_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Notebook_Doc.LOOT_Notebook_Doc_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Transceiver.LOOT_Transceiver_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Broken_Tracker.LOOT_Broken_Tracker_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Electric_Cable.LOOT_Electric_Cable_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Rare_Oil.LOOT_Rare_Oil_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Eliott_Poncho.LOOT_Eliott_Poncho_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Fixed_Tracker.LOOT_Fixed_Tracker_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Energy_Drink.LOOT_Energy_Drink_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Music_Part_1.LOOT_Music_Part_1_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Music_Part_2.LOOT_Music_Part_2_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Music_Part_3.LOOT_Music_Part_3_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Music_Part_4.LOOT_Music_Part_4_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Music_Part_5.LOOT_Music_Part_5_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Music_Part_6.LOOT_Music_Part_6_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Music_Part_7.LOOT_Music_Part_7_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Music_Part_8.LOOT_Music_Part_8_C
-    -- /Game/GPE/Lootable/LOOT_Fusible.LOOT_Fusible_C               (this is the fuse in Dead End)
-    -- /Game/GPE/Lootable/Midtown/LOOT_Clementine_Adress.LOOT_Clementine_Adress_C
-    -- /Game/GPE/Lootable/Midtown/LOOT_BlazerMessage.LOOT_BlazerMessage_C
-    -- /Game/GPE/Lootable/Midtown/LOOT_Tape.LOOT_Tape_C
-    -- /Game/GPE/Lootable/Midtown/LOOT_Jacket.LOOT_Jacket_C
-    -- /Game/GPE/Lootable/Midtown/LOOT_Helmet.LOOT_Helmet_C
-    -- /Game/GPE/Lootable/Midtown/LOOT_Rikonium.LOOT_Rikonium_C     (this is the Atomic Battery)
-    -- /Game/GPE/Lootable/Midtown/LOOT_To_Club.LOOT_To_Club_C       (this is the note Clem leaves behind to tell the cat to go to the nightclub)
-    -- /Game/GPE/Lootable/Midtown/LOOT_Subway_Keys.LOOT_Subway_Keys_C
-    -- /Game/GPE/Lootable/Midtown/LOOT_factory_lostkeys.LOOT_factory_lostkeys_C
-    -- /Game/GPE/Lootable/Antvillage/LOOT_Plant_mauve.LOOT_Plant_mauve_C
-    -- /Game/GPE/Lootable/Antvillage/LOOT_Plant_red.LOOT_Plant_red_C
-    -- /Game/GPE/Lootable/Antvillage/LOOT_Plant_yellow.LOOT_Plant_yellow_C
-    -- /Game/GPE/Lootable/Slums/LOOT_Postit_clue_01.LOOT_Postit_clue_01_C
-    -- /Game/GPE/Lootable/Midtown/LOOT_LeverArm.LOOT_LeverArm_C
-    -- /Game/GPE/Lootable/Midtown/LOOT_ClubDrink.LOOT_ClubDrink_C
-    -- /Game/GPE/Lootable/LOOT_Fusible.LOOT_Fusible_C               (not sure why this is here twice)
-    -- /Game/GPE/Lootable/Badges/LOOT_Badge_Trashzone.LOOT_Badge_Trashzone_C
-    -- /Game/GPE/Lootable/Badges/LOOT_Badge_ShopSafe.LOOT_Badge_ShopSafe_C
-    -- /Game/GPE/Lootable/Badges/LOOT_Badge_PoliceStation.LOOT_Badge_PoliceStation_C
-    -- /Game/GPE/Lootable/Badges/LOOT_Badge_Plant.LOOT_Badge_Plant_C
-    -- /Game/GPE/Lootable/Badges/LOOT_Badge_Outsider.LOOT_Badge_Outsider_C
-    -- /Game/GPE/Lootable/Badges/LOOT_Badge_Music.LOOT_Badge_Music_C
 end
 
 function GiveBadge(badge) -- uses both BP_HKPersistentSaveData_C and BP_Backpack_C
